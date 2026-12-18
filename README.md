@@ -1,10 +1,46 @@
-# Contour
+<h1 align="center">Contour</h1>
 
-**Your trackpad's edges, tuned to the app you're in.**
+<p align="center"><b>Your trackpad's edges, tuned to the app you're in.</b></p>
+
+<p align="center">
+  <a href="https://github.com/Dharma-09/contour/releases/latest"><img src="https://img.shields.io/github/v/release/Dharma-09/contour?label=download&color=0a84ff" alt="Latest release"></a>
+  <a href="https://github.com/Dharma-09/contour/actions/workflows/build.yml"><img src="https://github.com/Dharma-09/contour/actions/workflows/build.yml/badge.svg" alt="Build"></a>
+  <img src="https://img.shields.io/badge/macOS-13%2B-1d1d1f" alt="macOS 13 or later">
+  <img src="https://img.shields.io/badge/Apple%20silicon%20%26%20Intel-universal-1d1d1f" alt="Universal">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-30d158" alt="MIT licence"></a>
+  <a href="https://github.com/Dharma-09/contour/stargazers"><img src="https://img.shields.io/github/stars/Dharma-09/contour?style=flat&color=ff9f0a" alt="Stars"></a>
+</p>
+
+<p align="center">
+  <img src="docs/edges.svg" width="720" alt="Contour's default layout: right edge volume, left edge brightness, top edge keyboard light, bottom edge tracks, double-tap corners for mute and play">
+</p>
 
 Slide a finger along an edge of the MacBook trackpad to change volume, brightness or keyboard light. Double-tap a corner to mute or play. Then give each app its own edges: scrub video along the bottom in IINA, switch tabs along the top in Safari, zoom in Preview, undo and redo by sliding in Figma.
 
-Free and open source, from [studio nine](https://getstudionine.com). Native Swift and SwiftUI, about 1 MB, no Electron, no analytics.
+Free and open source, from [studio nine](https://getstudionine.com). Native Swift and SwiftUI, under 1 MB, no Electron, no analytics.
+
+## Install
+
+**Homebrew** (recommended):
+
+```sh
+brew tap dharma-09/studionine https://github.com/Dharma-09/studionine
+brew install --cask contour
+```
+
+**Or download** the `.dmg` from the [latest release](https://github.com/Dharma-09/contour/releases/latest), open it and drag Contour to Applications.
+
+**First launch.** Contour isn't notarised by Apple yet, so macOS may block it the first time. Open it once, then go to **System Settings > Privacy & Security** and click **Open Anyway**. Or run:
+
+```sh
+xattr -dr com.apple.quarantine "/Applications/Contour.app"
+```
+
+**Permission.** Allow Contour in **System Settings > Privacy & Security > Accessibility**. It needs this to send volume, brightness and keyboard shortcuts.
+
+**Update** with `brew upgrade --cask contour`. **Remove** with `brew uninstall --cask --zap contour`.
+
+Requires macOS 13 Ventura or later. Universal: runs natively on Apple silicon and Intel.
 
 ## What it does
 
@@ -25,12 +61,6 @@ Every edge, corner and tap can be changed. Each edge can be volume, brightness, 
 
 **Feels native.** You get the system's own volume and brightness overlays, a haptic tick on each step, and the pointer stays put while you slide. A finger that starts on an edge and moves inwards is normal pointer use, so the edges don't get in the way.
 
-## Install
-
-Download the `.dmg` from [Releases](../../releases). A Homebrew cask in the [studio nine tap](https://github.com/Dharma-09/studionine) follows the first release. Requires macOS 13 Ventura or later. Works with the built-in trackpad, the Magic Trackpad and the Magic Mouse.
-
-On first launch, allow Contour in **System Settings > Privacy & Security > Accessibility**. It needs this to send volume, brightness and keyboard shortcuts. Contour is not notarised yet, so the first time, open it, then click **Open Anyway** in Privacy & Security.
-
 ## Build from source
 
 ```sh
@@ -50,6 +80,25 @@ swift test                 # gesture recogniser tests (run on macOS or Linux)
 - **Corners and clicks.** While a finger is in a corner that has an action, Contour holds back tap-to-click so a double-tap doesn't also double-click. Corners set to "Nothing" are untouched.
 - **Three-finger tap.** If macOS uses three-finger tap for Look Up (System Settings > Trackpad), choose one or the other.
 - **Updates and permission.** Builds signed ad hoc get a new signature each version, so macOS may ask for Accessibility again after an update.
+
+## Screenshots
+
+<!-- Add real screenshots to docs/ and list them here, for example:
+<img src="docs/menu.png" width="360" alt="The menu bar panel"> -->
+
+Screenshots of the menu bar panel and settings are coming. Want to help? Open a pull request with yours.
+
+## Contributing
+
+Issues and pull requests are welcome. Run `swift test` before you open one; the core tests run on macOS and Linux.
+
+## Star history
+
+<a href="https://star-history.com/#Dharma-09/contour&Date">
+  <img src="https://api.star-history.com/svg?repos=Dharma-09/contour&type=Date" alt="Star history chart" width="600">
+</a>
+
+If Contour is useful to you, a star helps other people find it.
 
 ## Licence
 
