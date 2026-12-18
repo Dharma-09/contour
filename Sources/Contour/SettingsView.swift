@@ -65,9 +65,8 @@ struct TrackpadEditor<EdgeValue: Hashable, CornerValue: Hashable>: View {
             }
             GridRow {
                 edgePicker(.left)
-                RoundedRectangle(cornerRadius: 14)
-                    .strokeBorder(Color.secondary.opacity(0.5), lineWidth: 1.5)
-                    .background(RoundedRectangle(cornerRadius: 14).fill(Color.secondary.opacity(0.07)))
+                Color.clear
+                    .glassCard(cornerRadius: 18)
                     .frame(width: 220, height: 140)
                     .overlay(Text("Trackpad").font(.caption).foregroundStyle(.tertiary))
                 edgePicker(.right)
