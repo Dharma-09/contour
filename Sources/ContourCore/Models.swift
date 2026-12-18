@@ -170,8 +170,29 @@ public struct ContourSettings: Codable, Equatable, Sendable {
     /// Width of the edge strip as a fraction of the trackpad width (0.04 to 0.12).
     public var edgeWidth: Double = 0.06
     public var enabled: Bool = true
+    /// Accidental touch protection: tap an edge, then slide, so brushing it by chance does nothing.
+    public var tapBeforeSlide: Bool = true
 
     public init() {}
+
+    private enum CodingKeys: String, CodingKey {
+        case everywhere, apps, threeFingerTap, fourFingerTap, haptics, holdPointer, edgeWidth, enabled, tapBeforeSlide
+    }
+
+    /// Settings saved by an older version lack newer keys: those keep their defaults instead of failing.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = ContourSettings()
+        everywhere = try c.decodeIfPresent(Profile.self, forKey: .everywhere) ?? d.everywhere
+        apps = try c.decodeIfPresent([AppProfile].self, forKey: .apps) ?? d.apps
+        threeFingerTap = try c.decodeIfPresent(TapAction.self, forKey: .threeFingerTap) ?? d.threeFingerTap
+        fourFingerTap = try c.decodeIfPresent(TapAction.self, forKey: .fourFingerTap) ?? d.fourFingerTap
+        haptics = try c.decodeIfPresent(Bool.self, forKey: .haptics) ?? d.haptics
+        holdPointer = try c.decodeIfPresent(Bool.self, forKey: .holdPointer) ?? d.holdPointer
+        edgeWidth = try c.decodeIfPresent(Double.self, forKey: .edgeWidth) ?? d.edgeWidth
+        enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? d.enabled
+        tapBeforeSlide = try c.decodeIfPresent(Bool.self, forKey: .tapBeforeSlide) ?? d.tapBeforeSlide
+    }
 
     /// Resolve the action for an edge with the front app's profile on top.
     public func slideAction(for edge: Edge, bundleID: String?) -> SlideAction {

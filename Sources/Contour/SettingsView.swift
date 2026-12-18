@@ -116,7 +116,7 @@ struct EverywhereTab: View {
             } header: {
                 Text("Everywhere")
             } footer: {
-                Text("Slide a finger along an edge of the trackpad. Double-tap a corner.")
+                Text(model.settings.tapBeforeSlide ? "Tap an edge, then slide a finger along it. Double-tap a corner." : "Slide a finger along an edge of the trackpad. Double-tap a corner.")
                     .foregroundStyle(.secondary)
             }
         }
@@ -372,6 +372,12 @@ struct GeneralTab: View {
                 Toggle("Open at login", isOn: $model.launchAtLogin)
                 Toggle("Haptic ticks while sliding", isOn: $model.settings.haptics)
                 Toggle("Keep the pointer still while sliding", isOn: $model.settings.holdPointer)
+            }
+            Section {
+                Toggle("Accidental touch protection", isOn: $model.settings.tapBeforeSlide)
+            } footer: {
+                Text("Tap an edge, then slide along it within a moment. Brushing an edge by chance does nothing. Corners always need a double-tap.")
+                    .foregroundStyle(.secondary)
             }
             Section {
                 Slider(value: $model.settings.edgeWidth, in: 0.04...0.12) {
