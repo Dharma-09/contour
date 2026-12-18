@@ -15,6 +15,11 @@
   <img src="docs/edges.svg" width="720" alt="Contour's default layout: right edge volume, left edge brightness, top edge keyboard light, bottom edge tracks, double-tap corners for mute and play">
 </p>
 
+<p align="center">
+  <a href="https://github.com/Dharma-09/contour/raw/main/docs/contour-demo.mp4"><b>▶ Watch the 30-second demo</b></a>
+  · <a href="https://github.com/Dharma-09/contour/raw/main/docs/contour-demo-vertical.mp4">vertical version</a>
+</p>
+
 Slide a finger along an edge of the MacBook trackpad to change volume, brightness or keyboard light. Double-tap a corner to mute or play. Then give each app its own edges: scrub video along the bottom in IINA, switch tabs along the top in Safari, zoom in Preview, undo and redo by sliding in Figma.
 
 Free and open source, from [studio nine](https://getstudionine.com). Native Swift and SwiftUI, under 1 MB, no Electron, no analytics.
