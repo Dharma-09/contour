@@ -9,7 +9,7 @@ final class ActionDispatcher {
     /// Last thing that happened, for the menu's live line.
     var onActivity: ((String) -> Void)?
 
-    private var slide: (edge: Edge, action: SlideAction)?
+    private var slide: (edge: ContourCore.Edge, action: SlideAction)?
     private var accumulator = StepAccumulator()
 
     func handle(_ events: [GestureEvent]) {
