@@ -54,6 +54,13 @@ final class AppModel: ObservableObject {
         frontApp = ("Safari", "com.apple.Safari")
     }
 
+    /// For `--demo`: shows the given front app and activity line.
+    func previewShow(front: (name: String, bundleID: String), activity: String?) {
+        guard isPreview else { return }
+        if frontApp?.bundleID != front.bundleID { frontApp = front }
+        if lastActivity != activity { lastActivity = activity }
+    }
+
     // MARK: - Settings
 
     private func save() {

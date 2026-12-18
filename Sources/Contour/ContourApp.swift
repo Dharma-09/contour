@@ -6,6 +6,12 @@ import SwiftUI
 enum Main {
     @MainActor
     static func main() {
+        if let demo = Showcase.demoRequest {
+            let model = AppModel(preview: ())
+            Showcase.record(path: demo.path, dark: demo.dark, duration: 13, step: { ContourDemo.step(model, at: $0) }) {
+                MenuView().environmentObject(model)
+            }
+        }
         if let shot = Showcase.request {
             Showcase.run(path: shot.path, dark: shot.dark) {
                 MenuView().environmentObject(AppModel(preview: ()))
@@ -127,7 +133,6 @@ struct TrackpadMiniMap: View {
         let id = model.frontApp?.bundleID
         let s = model.settings
         ZStack {
-            Color.clear.glassCard(cornerRadius: 14)
             VStack {
                 label(s.slideAction(for: .top, bundleID: id))
                 Spacer()
@@ -142,6 +147,7 @@ struct TrackpadMiniMap: View {
             .padding(.horizontal, 6)
         }
         .frame(height: 130)
+        .glassCard(cornerRadius: 14)
         .accessibilityElement(children: .combine)
     }
 
