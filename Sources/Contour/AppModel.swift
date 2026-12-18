@@ -72,7 +72,7 @@ final class AppModel: ObservableObject {
     /// Edges the front app changes, for the menu's "In Safari: top edge switches tabs" line.
     var frontAppOverrides: [String] {
         guard let id = frontApp?.bundleID, let app = settings.apps.first(where: { $0.bundleID == id }) else { return [] }
-        let edges = Edge.allCases.compactMap { e in app.profile.edges[e].map { "\(e.title): \($0.title)" } }
+        let edges = ContourCore.Edge.allCases.compactMap { e in app.profile.edges[e].map { "\(e.title): \($0.title)" } }
         let corners = Corner.allCases.compactMap { c in app.profile.corners[c].map { "\(c.title): \($0.title)" } }
         return edges + corners
     }

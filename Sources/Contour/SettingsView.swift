@@ -51,7 +51,7 @@ struct EverywhereTab: View {
 
 /// Pickers laid out around a drawing of the trackpad.
 struct TrackpadEditor<EdgeValue: Hashable, CornerValue: Hashable>: View {
-    let edge: (Edge) -> Binding<EdgeValue>
+    let edge: (ContourCore.Edge) -> Binding<EdgeValue>
     let corner: (Corner) -> Binding<CornerValue>
     var edgeOptions: [(EdgeValue, String)]
     var cornerOptions: [(CornerValue, String)]
@@ -81,7 +81,7 @@ struct TrackpadEditor<EdgeValue: Hashable, CornerValue: Hashable>: View {
         .frame(maxWidth: .infinity)
     }
 
-    private func edgePicker(_ e: Edge) -> some View {
+    private func edgePicker(_ e: ContourCore.Edge) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(e.title).font(.caption.weight(.medium))
             Picker(e.title, selection: edge(e)) {
@@ -106,7 +106,7 @@ struct TrackpadEditor<EdgeValue: Hashable, CornerValue: Hashable>: View {
 }
 
 extension TrackpadEditor where EdgeValue == SlideAction, CornerValue == TapAction {
-    init(edge: @escaping (Edge) -> Binding<SlideAction>, corner: @escaping (Corner) -> Binding<TapAction>) {
+    init(edge: @escaping (ContourCore.Edge) -> Binding<SlideAction>, corner: @escaping (Corner) -> Binding<TapAction>) {
         self.edge = edge
         self.corner = corner
         edgeOptions = SlideAction.allCases.map { ($0, $0.title) }
@@ -116,7 +116,7 @@ extension TrackpadEditor where EdgeValue == SlideAction, CornerValue == TapActio
 
 /// In a per-app profile, nil means "same as everywhere".
 extension TrackpadEditor where EdgeValue == SlideAction?, CornerValue == TapAction? {
-    init(edge: @escaping (Edge) -> Binding<SlideAction?>, corner: @escaping (Corner) -> Binding<TapAction?>) {
+    init(edge: @escaping (ContourCore.Edge) -> Binding<SlideAction?>, corner: @escaping (Corner) -> Binding<TapAction?>) {
         self.edge = edge
         self.corner = corner
         edgeOptions = [(nil, "Same as everywhere")] + SlideAction.allCases.map { (Optional($0), $0.title) }
