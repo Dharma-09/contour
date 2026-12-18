@@ -17,6 +17,7 @@
 
 <p align="center">
   <a href="https://github.com/Dharma-09/contour/raw/main/docs/contour-demo.mp4"><b>▶ Watch the 30-second demo</b></a>
+  · <a href="https://github.com/Dharma-09/contour/raw/main/docs/contour-ui.mp4">the real app (MP4)</a>
   · <a href="https://github.com/Dharma-09/contour/raw/main/docs/contour-demo-vertical.mp4">vertical version</a>
 </p>
 
@@ -88,13 +89,21 @@ swift test                 # gesture recogniser tests (run on macOS or Linux)
 - **Corners and clicks.** While a finger is in a corner that has an action, Contour holds back tap-to-click so a double-tap doesn't also double-click. Corners set to "Nothing" are untouched.
 - **Three-finger tap.** If macOS uses three-finger tap for Look Up (System Settings > Trackpad), choose one or the other.
 - **Updates and permission.** Builds signed ad hoc get a new signature each version, so macOS may ask for Accessibility again after an update.
+- **Light on battery.** Contour works only while your fingers are on the trackpad. Otherwise nothing runs: no timers, and it stops checking for the Accessibility permission once you've allowed it.
 
 ## Screenshots
 
-<!-- Add real screenshots to docs/ and list them here, for example:
-<img src="docs/menu.png" width="360" alt="The menu bar panel"> -->
+<p align="center">
+  <img src="docs/contour-ui.gif" width="360" alt="Contour's menu: the trackpad map changes as you switch apps">
+</p>
 
-Screenshots of the menu bar panel and settings are coming. Want to help? Open a pull request with yours.
+<p align="center">
+  <img src="docs/contour-light.png" width="360" alt="Contour menu, light mode"> <img src="docs/contour-dark.png" width="360" alt="Contour menu, dark mode">
+</p>
+
+On macOS 26 Tahoe, Contour uses Liquid Glass; on earlier macOS it keeps the classic look. [Download the demo video](https://github.com/Dharma-09/contour/raw/main/docs/contour-ui.mp4) (MP4).
+
+These are recorded from the real app on a macOS 26 build machine: `Contour --showcase out.png [--dark]` saves a screenshot and `Contour --demo out.mp4` records the demo.
 
 ## Contributing
 
