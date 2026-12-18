@@ -36,9 +36,10 @@ struct ContourApp: App {
         Window("Contour Settings", id: "settings") {
             SettingsView()
                 .environmentObject(model)
-                .frame(minWidth: 640, minHeight: 520)
+                .frame(minWidth: 820, minHeight: 600)
         }
-        .windowResizability(.contentSize)
+        .windowToolbarStyle(.unified)
+        .defaultSize(width: 860, height: 640)
     }
 }
 

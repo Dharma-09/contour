@@ -3,21 +3,90 @@ import ContourCore
 import SwiftUI
 import UniformTypeIdentifiers
 
+enum SettingsPane: String, CaseIterable, Identifiable {
+    case edges, apps, taps, general
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .edges: "Edges"
+        case .apps: "Per App"
+        case .taps: "Taps"
+        case .general: "General"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .edges: "rectangle.dashed"
+        case .apps: "square.grid.2x2"
+        case .taps: "hand.tap"
+        case .general: "gearshape"
+        }
+    }
+
+    var tint: Color {
+        switch self {
+        case .edges: .blue
+        case .apps: .purple
+        case .taps: .orange
+        case .general: .gray
+        }
+    }
+}
+
+/// The settings window, laid out like System Settings: a sidebar of panes and a grouped form.
 struct SettingsView: View {
     @EnvironmentObject var model: AppModel
+    @State private var pane: SettingsPane = .edges
+    @State private var search = ""
+
+    private var panes: [SettingsPane] {
+        let q = search.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return SettingsPane.allCases }
+        return SettingsPane.allCases.filter { $0.title.localizedCaseInsensitiveContains(q) }
+    }
 
     var body: some View {
-        TabView {
-            EverywhereTab()
-                .tabItem { Label("Edges", systemImage: "rectangle.dashed") }
-            AppsTab()
-                .tabItem { Label("Per App", systemImage: "square.grid.2x2") }
-            TapsTab()
-                .tabItem { Label("Taps", systemImage: "hand.tap") }
-            GeneralTab()
-                .tabItem { Label("General", systemImage: "gearshape") }
+        NavigationSplitView {
+            List(selection: Binding<SettingsPane?>(get: { pane }, set: { if let p = $0 { pane = p } })) {
+                ForEach(panes) { p in
+                    Label {
+                        Text(p.title)
+                    } icon: {
+                        SettingsIcon(symbol: p.symbol, tint: p.tint)
+                    }
+                    .tag(p)
+                }
+            }
+            .listStyle(.sidebar)
+            .searchable(text: $search, placement: .sidebar)
+            .navigationSplitViewColumnWidth(min: 190, ideal: 210, max: 260)
+        } detail: {
+            Group {
+                switch pane {
+                case .edges: EverywhereTab()
+                case .apps: AppsTab()
+                case .taps: TapsTab()
+                case .general: GeneralTab()
+                }
+            }
+            .navigationTitle(pane.title)
         }
-        .padding(20)
+    }
+}
+
+/// A small coloured rounded square with a white symbol, as in System Settings.
+struct SettingsIcon: View {
+    let symbol: String
+    let tint: Color
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(width: 20, height: 20)
+            .background(tint.gradient, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
     }
 }
 
@@ -27,25 +96,32 @@ struct EverywhereTab: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Slide a finger along an edge of the trackpad. Double-tap a corner.")
-                .foregroundStyle(.secondary)
-            TrackpadEditor(
-                edge: { e in
-                    Binding(
-                        get: { model.settings.everywhere.edges[e] ?? SlideAction.none },
-                        set: { model.settings.everywhere.edges[e] = $0 }
-                    )
-                },
-                corner: { c in
-                    Binding(
-                        get: { model.settings.everywhere.corners[c] ?? TapAction.none },
-                        set: { model.settings.everywhere.corners[c] = $0 }
-                    )
-                }
-            )
-            Spacer()
+        Form {
+            Section {
+                TrackpadEditor(
+                    edge: { e in
+                        Binding(
+                            get: { model.settings.everywhere.edges[e] ?? SlideAction.none },
+                            set: { model.settings.everywhere.edges[e] = $0 }
+                        )
+                    },
+                    corner: { c in
+                        Binding(
+                            get: { model.settings.everywhere.corners[c] ?? TapAction.none },
+                            set: { model.settings.everywhere.corners[c] = $0 }
+                        )
+                    }
+                )
+                .padding(.vertical, 6)
+            } header: {
+                Text("Everywhere")
+            } footer: {
+                Text("Slide a finger along an edge of the trackpad. Double-tap a corner.")
+                    .foregroundStyle(.secondary)
+            }
         }
+        .formStyle(.grouped)
+        .toggleStyle(.switch)
     }
 }
 
@@ -130,18 +206,42 @@ struct AppsTab: View {
     @State private var selection: String?
 
     var body: some View {
-        HSplitView {
-            VStack(spacing: 0) {
-                List(selection: $selection) {
-                    ForEach(model.settings.apps) { app in
-                        HStack {
-                            AppIcon(bundleID: app.bundleID)
-                            Text(app.name)
-                        }
-                        .tag(app.bundleID)
+        Form {
+            Section {
+                if model.settings.apps.isEmpty {
+                    VStack(spacing: 6) {
+                        Text("Give an app its own edges").font(.headline)
+                        Text("For example, scrub video along the bottom edge in a player, or switch tabs along the top in a browser.")
+                            .multilineTextAlignment(.center)
+                            .foregroundStyle(.secondary)
                     }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
                 }
-                HStack(spacing: 0) {
+                ForEach(model.settings.apps) { app in
+                    HStack(spacing: 10) {
+                        AppIcon(bundleID: app.bundleID, size: 22)
+                        Text(app.name)
+                        Spacer()
+                        if selection == app.bundleID {
+                            Image(systemName: "checkmark").foregroundStyle(.tint)
+                        }
+                        Button {
+                            if selection == app.bundleID { selection = nil }
+                            model.removeApp(app.bundleID)
+                        } label: {
+                            Image(systemName: "minus.circle.fill").foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.borderless)
+                        .help("Remove \(app.name)")
+                    }
+                    .contentShape(Rectangle())
+                    .onTapGesture { selection = app.bundleID }
+                }
+            } header: {
+                HStack {
+                    Text("Apps")
+                    Spacer()
                     Menu {
                         ForEach(runningApps, id: \.bundleIdentifier) { app in
                             Button(app.localizedName ?? app.bundleIdentifier ?? "") {
@@ -153,41 +253,23 @@ struct AppsTab: View {
                         Divider()
                         Button("Choose an App…") { chooseApp() }
                     } label: {
-                        Image(systemName: "plus")
+                        Text("Add App")
                     }
-                    .menuStyle(.borderlessButton)
-                    .frame(width: 30)
-                    .help("Add an app")
-                    Button {
-                        if let s = selection { model.removeApp(s); selection = nil }
-                    } label: { Image(systemName: "minus") }
-                        .buttonStyle(.borderless)
-                        .frame(width: 30)
-                        .disabled(selection == nil)
-                        .help("Remove the selected app")
-                    Spacer()
+                    .menuStyle(.button)
+                    .controlSize(.small)
+                    .fixedSize()
                 }
-                .padding(4)
+            } footer: {
+                Text("Pick an app to set what its edges and corners do while it's in front.")
+                    .foregroundStyle(.secondary)
             }
-            .frame(minWidth: 180, maxWidth: 220)
 
-            Group {
-                if let id = selection, model.settings.apps.contains(where: { $0.bundleID == id }) {
-                    AppProfileEditor(bundleID: id)
-                } else {
-                    VStack(spacing: 8) {
-                        Image(systemName: "square.grid.2x2").font(.largeTitle).foregroundStyle(.tertiary)
-                        Text("Give an app its own edges").font(.headline)
-                        Text("For example, scrub video along the bottom edge in a player, or switch tabs along the top in a browser.")
-                            .multilineTextAlignment(.center)
-                            .foregroundStyle(.secondary)
-                            .frame(maxWidth: 320)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
+            if let id = selection, model.settings.apps.contains(where: { $0.bundleID == id }) {
+                AppProfileEditor(bundleID: id)
             }
-            .padding(.leading, 12)
         }
+        .formStyle(.grouped)
+        .onAppear { if selection == nil { selection = model.settings.apps.first?.bundleID } }
     }
 
     private var runningApps: [NSRunningApplication] {
@@ -217,11 +299,7 @@ struct AppProfileEditor: View {
 
     var body: some View {
         if let i = index {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack {
-                    AppIcon(bundleID: bundleID, size: 28)
-                    Text("While \(model.settings.apps[i].name) is in front").font(.headline)
-                }
+            Section {
                 TrackpadEditor(
                     edge: { e in
                         Binding<SlideAction?>(
@@ -236,8 +314,9 @@ struct AppProfileEditor: View {
                         )
                     }
                 )
-                .scaleEffect(0.92, anchor: .topLeading)
-                Spacer()
+                .padding(.vertical, 6)
+            } header: {
+                Text("While \(model.settings.apps[i].name) is in front")
             }
         }
     }
@@ -278,6 +357,7 @@ struct TapsTab: View {
             }
         }
         .formStyle(.grouped)
+        .toggleStyle(.switch)
     }
 }
 
@@ -292,18 +372,18 @@ struct GeneralTab: View {
                 Toggle("Open at login", isOn: $model.launchAtLogin)
                 Toggle("Haptic ticks while sliding", isOn: $model.settings.haptics)
                 Toggle("Keep the pointer still while sliding", isOn: $model.settings.holdPointer)
-                VStack(alignment: .leading) {
-                    Slider(value: $model.settings.edgeWidth, in: 0.04...0.12) {
-                        Text("Edge width")
-                    } minimumValueLabel: {
-                        Text("Thin").font(.caption)
-                    } maximumValueLabel: {
-                        Text("Wide").font(.caption)
-                    }
-                    Text("A wider strip is easier to hit, but takes more of the trackpad from the pointer.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+            }
+            Section {
+                Slider(value: $model.settings.edgeWidth, in: 0.04...0.12) {
+                    Text("Edge width")
+                } minimumValueLabel: {
+                    Text("Thin")
+                } maximumValueLabel: {
+                    Text("Wide")
                 }
+            } footer: {
+                Text("A wider strip is easier to hit, but takes more of the trackpad from the pointer.")
+                    .foregroundStyle(.secondary)
             }
             Section {
                 LabeledContent("Accessibility") {
@@ -331,5 +411,6 @@ struct GeneralTab: View {
             }
         }
         .formStyle(.grouped)
+        .toggleStyle(.switch)
     }
 }
