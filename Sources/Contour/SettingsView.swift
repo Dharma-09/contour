@@ -325,8 +325,11 @@ struct GeneralTab: View {
             Section {
                 Button("Reset Everything to Defaults", role: .destructive, action: model.resetToDefaults)
             } footer: {
-                Text("Contour is free and open source, from studio nine.")
-                    .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Contour is free and open source, from studio nine.")
+                        .foregroundStyle(.secondary)
+                    Link("Get studio nine: more small Mac apps →", destination: URL(string: "https://getstudionine.com/?ref=contour")!)
+                }
             }
         }
         .formStyle(.grouped)

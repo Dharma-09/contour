@@ -92,6 +92,7 @@ struct MenuView: View {
                 Button("Quit") { NSApp.terminate(nil) }
                     .keyboardShortcut("q")
             }
+            StudioNineFooter(app: "Contour")
         }
         .padding(14)
         .frame(width: 300)
@@ -156,5 +157,20 @@ struct Notice: View {
         }
         .padding(8)
         .background(RoundedRectangle(cornerRadius: 8).fill(Color.orange.opacity(0.1)))
+    }
+}
+
+/// "Free to use" with a link to the studio nine apps.
+struct StudioNineFooter: View {
+    let app: String
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text("\(app) is free to use.")
+                .foregroundStyle(.secondary)
+            Link("Get studio nine →", destination: URL(string: "https://getstudionine.com/?ref=\(app.lowercased())")!)
+                .help("More small Mac apps from studio nine")
+        }
+        .font(.caption)
     }
 }
