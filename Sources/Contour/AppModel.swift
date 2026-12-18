@@ -72,6 +72,7 @@ final class AppModel: ObservableObject {
     private func apply() {
         dispatcher.settings = settings
         TouchEngine.shared.setEdgeWidth(settings.edgeWidth)
+        TouchEngine.shared.setTapBeforeSlide(settings.tapBeforeSlide)
     }
 
     func resetToDefaults() {

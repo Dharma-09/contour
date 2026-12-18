@@ -38,6 +38,13 @@ final class TouchEngine {
         lock.unlock()
     }
 
+    func setTapBeforeSlide(_ on: Bool) {
+        lock.lock()
+        config.tapBeforeSlide = on
+        for key in recognizers.keys { recognizers[key]?.config = config }
+        lock.unlock()
+    }
+
     private func handle(device: UInt, touches: UnsafePointer<CTTouch>?, count: Int, time: Double) {
         var list: [Touch] = []
         if let touches {

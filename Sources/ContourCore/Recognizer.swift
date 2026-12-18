@@ -49,6 +49,11 @@ public struct RecognizerConfig: Equatable, Sendable {
     public var doubleTapInterval: Double = 0.4
     /// Every finger of a multi-finger tap must land within this time.
     public var multiTapLandingWindow: Double = 0.12
+    /// Accidental touch protection: an edge slide counts only right after a tap on that same edge
+    /// (tap, then slide), so brushing an edge by chance does nothing.
+    public var tapBeforeSlide: Bool = false
+    /// How long after the tap the slide may start.
+    public var armWindow: Double = 0.6
 
     public init() {}
 
@@ -66,7 +71,8 @@ public struct Recognizer: Sendable {
     private enum Phase: Sendable {
         case idle
         /// Finger landed on an edge; waiting to see if it slides along it.
-        case pending(id: Int, edge: Edge, startX: Double, startY: Double)
+        /// `armed` is false when protection is on and the edge wasn't tapped just before.
+        case pending(id: Int, edge: Edge, startX: Double, startY: Double, startTime: Double, armed: Bool)
         case sliding(id: Int, edge: Edge, lastAlong: Double)
         case corner(id: Int, corner: Corner, startTime: Double, startX: Double, startY: Double)
         /// Ignore everything until all fingers lift.
@@ -85,6 +91,7 @@ public struct Recognizer: Sendable {
     private var phase: Phase = .idle
     private var session: Session?
     private var lastCornerTap: (corner: Corner, time: Double)?
+    private var lastEdgeTap: (edge: Edge, time: Double)?
 
     public init(config: RecognizerConfig = RecognizerConfig()) {
         self.config = config
@@ -128,13 +135,20 @@ public struct Recognizer: Sendable {
                 phase = .corner(id: t.id, corner: c, startTime: time, startX: t.x, startY: t.y)
                 events.append(.cornerTouchBegan(c))
             } else if let e = edge(of: t) {
-                phase = .pending(id: t.id, edge: e, startX: t.x, startY: t.y)
+                phase = .pending(id: t.id, edge: e, startX: t.x, startY: t.y, startTime: time, armed: isArmed(e, at: time))
             } else {
                 phase = .blocked
             }
 
-        case let .pending(id, e, sx, sy):
+        case let .pending(id, e, sx, sy, start, armed):
             guard touches.count == 1, let t = touches.first, t.id == id else {
+                if touches.isEmpty {
+                    // A quick tap on the edge arms it for a slide that follows.
+                    let moved = session.map(\.maxMovement) ?? 0
+                    if time - start <= config.tapMaxDuration && moved <= config.tapMaxMovement {
+                        lastEdgeTap = (e, time)
+                    }
+                }
                 phase = touches.isEmpty ? .idle : .blocked
                 break
             }
@@ -143,6 +157,8 @@ public struct Recognizer: Sendable {
             if inward > config.abandonInward {
                 phase = .blocked
             } else if abs(along) >= config.slideStartDistance {
+                guard armed else { phase = .blocked; break }
+                lastEdgeTap = nil
                 phase = .sliding(id: id, edge: e, lastAlong: Self.along(e, t))
                 events.append(.slideBegan(e))
                 events.append(.slideMoved(e, delta: along))
@@ -187,6 +203,8 @@ public struct Recognizer: Sendable {
             if max(abs(alongH), abs(alongV)) >= config.slideStartDistance * 1.5 {
                 events.append(.cornerTouchEnded(c))
                 let e = abs(alongH) * config.aspectRatio >= abs(alongV) ? h : v
+                guard isArmed(e, at: start) else { phase = .blocked; break }
+                lastEdgeTap = nil
                 let along = e == h ? alongH : alongV
                 phase = .sliding(id: id, edge: e, lastAlong: Self.along(e, t))
                 events.append(.slideBegan(e))
@@ -205,6 +223,19 @@ public struct Recognizer: Sendable {
         phase = .idle
         session = nil
         lastCornerTap = nil
+        lastEdgeTap = nil
+    }
+
+    /// Without protection every edge is ready; with it, only one tapped a moment ago.
+    private func isArmed(_ e: Edge, at time: Double) -> Bool {
+        guard config.tapBeforeSlide else { return true }
+        if let tap = lastEdgeTap, time - tap.time <= config.armWindow, tap.edge == e { return true }
+        // A tap in a corner arms both edges that meet there, so the ends of each edge work too.
+        if let tap = lastCornerTap, time - tap.time <= config.armWindow {
+            let (h, v) = tap.corner.edges
+            return e == h || e == v
+        }
+        return false
     }
 
     // MARK: - Geometry

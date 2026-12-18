@@ -147,4 +147,53 @@ final class RecognizerTests: XCTestCase {
         XCTAssertTrue(json.contains("\"right\":\"volume\""), json)
         XCTAssertEqual(try JSONDecoder().decode(ContourSettings.self, from: data), s)
     }
+    // MARK: - Accidental touch protection
+
+    private func protected() -> Recognizer {
+        var c = RecognizerConfig()
+        c.tapBeforeSlide = true
+        return Recognizer(config: c)
+    }
+
+    private func tap(_ r: inout Recognizer, at p: (Double, Double), time: Double) {
+        _ = r.process(touches: [Touch(id: 9, x: p.0, y: p.1)], time: time)
+        _ = r.process(touches: [], time: time + 0.08)
+    }
+
+    func testProtectedEdgeIgnoresASlideWithoutATap() {
+        var r = protected()
+        let events = drag(&r, from: (0.97, 0.3), to: (0.97, 0.7))
+        XCTAssertFalse(events.contains(.slideBegan(.right)))
+        XCTAssertEqual(total(events, .right), 0)
+    }
+
+    func testProtectedEdgeSlidesAfterATap() {
+        var r = protected()
+        tap(&r, at: (0.97, 0.4), time: 0)
+        let events = drag(&r, from: (0.97, 0.3), to: (0.97, 0.7), start: 0.3)
+        XCTAssertEqual(events.first, .slideBegan(.right))
+        XCTAssertEqual(total(events, .right), 0.4, accuracy: 1e-9)
+    }
+
+    func testProtectionTapOnAnotherEdgeDoesNotArm() {
+        var r = protected()
+        tap(&r, at: (0.03, 0.4), time: 0)
+        let events = drag(&r, from: (0.97, 0.3), to: (0.97, 0.7), start: 0.3)
+        XCTAssertFalse(events.contains(.slideBegan(.right)))
+    }
+
+    func testProtectionTapExpires() {
+        var r = protected()
+        tap(&r, at: (0.97, 0.4), time: 0)
+        let events = drag(&r, from: (0.97, 0.3), to: (0.97, 0.7), start: 1.5)
+        XCTAssertFalse(events.contains(.slideBegan(.right)))
+    }
+
+    func testProtectionNeedsANewTapForEachSlide() {
+        var r = protected()
+        tap(&r, at: (0.97, 0.4), time: 0)
+        _ = drag(&r, from: (0.97, 0.3), to: (0.97, 0.7), start: 0.3)
+        let again = drag(&r, from: (0.97, 0.3), to: (0.97, 0.7), start: 0.7)
+        XCTAssertFalse(again.contains(.slideBegan(.right)))
+    }
 }
