@@ -21,12 +21,14 @@ final class AppModel: ObservableObject {
         didSet { setLaunchAtLogin(launchAtLogin) }
     }
 
+    let isPreview: Bool
     private let dispatcher = ActionDispatcher()
     private var permissionTimer: Timer?
     private var activityClear: DispatchWorkItem?
     private static let settingsKey = "settings.v1"
 
     init() {
+        isPreview = false
         if let data = UserDefaults.standard.data(forKey: Self.settingsKey),
            let saved = try? JSONDecoder().decode(ContourSettings.self, from: data) {
             settings = saved
@@ -40,6 +42,16 @@ final class AppModel: ObservableObject {
         watchFrontApp()
         watchWake()
         watchPermission(prompt: true)
+    }
+
+    /// For screenshots (`--showcase`): sample state, and no trackpad, permission or
+    /// login item work.
+    init(preview: Void) {
+        isPreview = true
+        settings = ContourSettings()
+        hasAccessibility = true
+        trackpadCount = 1
+        frontApp = ("Safari", "com.apple.Safari")
     }
 
     // MARK: - Settings
@@ -87,7 +99,10 @@ final class AppModel: ObservableObject {
         let center = NSWorkspace.shared.notificationCenter
         // Trackpads are new devices after sleep, and a Magic Trackpad can connect any time.
         center.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { self?.startTouches() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                self?.startTouches()
+                self?.watchPermission(prompt: false)
+            }
         }
     }
 
@@ -120,20 +135,27 @@ final class AppModel: ObservableObject {
 
     // MARK: - Permission
 
-    private func watchPermission(prompt: Bool) {
+    func watchPermission(prompt: Bool) {
+        guard !isPreview else { return }
         if prompt && !AXIsProcessTrusted() {
             let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
             _ = AXIsProcessTrustedWithOptions(options)
         }
         refreshPermission()
-        permissionTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
-            self?.refreshPermission()
-        }
+        // Only poll while waiting for the user to allow it; once allowed, stop, to save battery.
+        guard !hasAccessibility, permissionTimer == nil else { return }
+        let timer = Timer(timeInterval: 2, repeats: true) { [weak self] _ in self?.refreshPermission() }
+        timer.tolerance = 0.5
+        RunLoop.main.add(timer, forMode: .common)
+        permissionTimer = timer
     }
 
-    private func refreshPermission() {
+    func refreshPermission() {
         hasAccessibility = AXIsProcessTrusted()
-        if hasAccessibility { ClickGuard.shared.install() }
+        guard hasAccessibility else { return }
+        ClickGuard.shared.install()
+        permissionTimer?.invalidate()
+        permissionTimer = nil
     }
 
     func openAccessibilitySettings() {

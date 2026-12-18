@@ -3,6 +3,18 @@ import ContourCore
 import SwiftUI
 
 @main
+enum Main {
+    @MainActor
+    static func main() {
+        if let shot = Showcase.request {
+            Showcase.run(path: shot.path, dark: shot.dark) {
+                MenuView().environmentObject(AppModel(preview: ()))
+            }
+        }
+        ContourApp.main()
+    }
+}
+
 struct ContourApp: App {
     @StateObject private var model = AppModel()
 
@@ -96,7 +108,9 @@ struct MenuView: View {
         }
         .padding(14)
         .frame(width: 300)
+        .glassGroup()
         .animation(.easeOut(duration: 0.2), value: model.lastActivity)
+        .onAppear { model.watchPermission(prompt: false) }
     }
 
     private func showSettings() {
@@ -113,9 +127,7 @@ struct TrackpadMiniMap: View {
         let id = model.frontApp?.bundleID
         let s = model.settings
         ZStack {
-            RoundedRectangle(cornerRadius: 10)
-                .strokeBorder(Color.secondary.opacity(0.4), lineWidth: 1)
-                .background(RoundedRectangle(cornerRadius: 10).fill(Color.secondary.opacity(0.08)))
+            Color.clear.glassCard(cornerRadius: 14)
             VStack {
                 label(s.slideAction(for: .top, bundleID: id))
                 Spacer()
@@ -155,8 +167,9 @@ struct Notice: View {
                 if let button { Button(button, action: action).controlSize(.small) }
             }
         }
-        .padding(8)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Color.orange.opacity(0.1)))
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassCard(cornerRadius: 12, tint: .orange)
     }
 }
 
