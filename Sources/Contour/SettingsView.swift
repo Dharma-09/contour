@@ -4,7 +4,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 enum SettingsPane: String, CaseIterable, Identifiable {
-    case edges, apps, taps, general
+    case edges, apps, taps, draw, general
     var id: Self { self }
 
     var title: String {
@@ -12,6 +12,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .edges: "Edges"
         case .apps: "Per App"
         case .taps: "Taps"
+        case .draw: "Draw"
         case .general: "General"
         }
     }
@@ -21,6 +22,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .edges: "rectangle.dashed"
         case .apps: "square.grid.2x2"
         case .taps: "hand.tap"
+        case .draw: "scribble.variable"
         case .general: "gearshape"
         }
     }
@@ -30,6 +32,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .edges: .blue
         case .apps: .purple
         case .taps: .orange
+        case .draw: .pink
         case .general: .gray
         }
     }
@@ -68,6 +71,7 @@ struct SettingsView: View {
                 case .edges: EverywhereTab()
                 case .apps: AppsTab()
                 case .taps: TapsTab()
+                case .draw: DrawTab()
                 case .general: GeneralTab()
                 }
             }
@@ -98,6 +102,19 @@ struct EverywhereTab: View {
     var body: some View {
         Form {
             Section {
+                HStack(spacing: 8) {
+                    ForEach(EdgeSet.allCases) { set in SetButton(set: set) }
+                }
+                if model.settings.ownSetup != nil {
+                    Button("Bring Back My Own Setup") { model.settings.restoreOwnSetup() }
+                }
+            } header: {
+                Text("Ready-made sets")
+            } footer: {
+                Text("One click sets every edge and corner below. Your own setup is kept, and apps with their own edges keep them.")
+                    .foregroundStyle(.secondary)
+            }
+            Section {
                 TrackpadEditor(
                     edge: { e in
                         Binding(
@@ -122,6 +139,29 @@ struct EverywhereTab: View {
         }
         .formStyle(.grouped)
         .toggleStyle(.switch)
+    }
+}
+
+struct SetButton: View {
+    @EnvironmentObject var model: AppModel
+    let set: EdgeSet
+
+    var body: some View {
+        let on = model.settings.activeSet == set
+        Button { model.settings.use(set) } label: {
+            VStack(spacing: 5) {
+                Image(systemName: set.symbol).font(.system(size: 17, weight: .medium)).frame(height: 20)
+                Text(set.title).font(.caption.weight(.medium)).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .foregroundStyle(on ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 9)
+            .background(on ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(Color.primary.opacity(0.06)),
+                        in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 
@@ -372,6 +412,7 @@ struct GeneralTab: View {
                 Toggle("Open at login", isOn: $model.launchAtLogin)
                 Toggle("Haptic ticks while sliding", isOn: $model.settings.haptics)
                 Toggle("Keep the pointer still while sliding", isOn: $model.settings.holdPointer)
+                Toggle("Slide faster to go further", isOn: $model.settings.smartSpeed)
             }
             Section {
                 Toggle("Accidental touch protection", isOn: $model.settings.tapBeforeSlide)

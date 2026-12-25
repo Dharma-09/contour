@@ -68,6 +68,10 @@ Every edge, corner and tap can be changed. Each edge can be volume, brightness, 
 
 **Per-app edges.** In Settings > Per App, pick an app and change only the edges you want; the rest stay as they are everywhere else. Contour comes with a few to start: QuickTime, IINA and VLC (scrub video along the bottom), Safari and Chrome (tabs along the top), Preview (zoom) and Figma (zoom and undo/redo). The menu bar shows what the edges do in the app you're using right now.
 
+**Draw to act.** In Settings > Draw, give a letter something to do: open an app or a website, run a Shortcut, or any tap action. Then hold Control and Option, draw the capital letter on the trackpad with one finger, and let go. If Contour doesn't read your handwriting, teach it: draw the letter once or twice. The drawings stay on your Mac.
+
+**Ready-made sets.** One click sets every edge and corner for video editing, music, browsing or drawing. Your own setup is kept, and comes back with one click.
+
 **Feels native.** You get the system's own volume and brightness overlays, a haptic tick on each step, and the pointer stays put while you slide. A finger that starts on an edge and moves inwards is normal pointer use, so the edges don't get in the way.
 
 ## Build from source
@@ -89,7 +93,7 @@ swift test                 # gesture recogniser tests (run on macOS or Linux)
 - **Corners and clicks.** While a finger is in a corner that has an action, Contour holds back tap-to-click so a double-tap doesn't also double-click. Corners set to "Nothing" are untouched.
 - **Three-finger tap.** If macOS uses three-finger tap for Look Up (System Settings > Trackpad), choose one or the other.
 - **Updates and permission.** Builds signed ad hoc get a new signature each version, so macOS may ask for Accessibility again after an update.
-- **Light on battery.** Contour works only while your fingers are on the trackpad. Otherwise nothing runs: no timers, and it stops checking for the Accessibility permission once you've allowed it.
+- **Light on battery.** Contour works only while your fingers are on the trackpad. Otherwise nothing runs: no timers (only while you draw a letter does it watch for the keys to be let go), and it stops checking for the Accessibility permission once you've allowed it.
 
 ## Screenshots
 

@@ -147,6 +147,44 @@ final class RecognizerTests: XCTestCase {
         XCTAssertTrue(json.contains("\"right\":\"volume\""), json)
         XCTAssertEqual(try JSONDecoder().decode(ContourSettings.self, from: data), s)
     }
+
+    func testSetsKeepTheOwnSetup() {
+        var s = ContourSettings()
+        XCTAssertEqual(s.activeSet, .standard)
+        s.everywhere.edges[.left] = .tabs
+        let own = s.everywhere
+        XCTAssertNil(s.activeSet)
+        s.use(.video)
+        XCTAssertEqual(s.activeSet, .video)
+        s.use(.music)
+        XCTAssertEqual(s.ownSetup, own, "a second set doesn't replace the kept setup")
+        s.restoreOwnSetup()
+        XCTAssertEqual(s.everywhere, own)
+        XCTAssertNil(s.ownSetup)
+    }
+
+    func testSetsAreAllDifferentAndComplete() {
+        for set in EdgeSet.allCases {
+            XCTAssertEqual(set.profile.edges.count, 4, set.title)
+            XCTAssertEqual(set.profile.corners.count, 4, set.title)
+            XCTAssertEqual(EdgeSet.allCases.filter { $0.profile == set.profile }, [set])
+        }
+    }
+
+    func testOlderSettingsStillOpen() throws {
+        let old = #"{"everywhere":{"edges":{"right":"volume"},"corners":{}},"haptics":false}"#
+        let s = try JSONDecoder().decode(ContourSettings.self, from: Data(old.utf8))
+        XCTAssertFalse(s.haptics)
+        XCTAssertTrue(s.smartSpeed)
+        XCTAssertNil(s.ownSetup)
+    }
+
+    func testSmartSpeed() {
+        XCTAssertEqual(SmartSpeed.boost(0.002, seconds: 0.01), 0.002, accuracy: 1e-12, "slow stays exact")
+        XCTAssertEqual(SmartSpeed.boost(0.04, seconds: 0.01), 0.1, accuracy: 1e-9)
+        XCTAssertEqual(SmartSpeed.boost(-0.04, seconds: 0.01), -0.1, accuracy: 1e-9)
+    }
+
     // MARK: - Accidental touch protection
 
     private func protected() -> Recognizer {
