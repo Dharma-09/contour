@@ -17,6 +17,7 @@ enum Main {
                 MenuView().environmentObject(AppModel(preview: ()))
             }
         }
+        StudioNineUpdate.shared.start(name: "Contour")
         ContourApp.main()
     }
 }
