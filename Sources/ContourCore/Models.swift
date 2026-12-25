@@ -57,6 +57,10 @@ public enum SlideAction: String, Codable, CaseIterable, Identifiable, Sendable {
     case tabs
     case scroll
     case spaces
+    case brushSize
+    case history
+    case windows
+    case textCursor
 
     public var id: String { rawValue }
 
@@ -73,6 +77,10 @@ public enum SlideAction: String, Codable, CaseIterable, Identifiable, Sendable {
         case .tabs: return "Switch tabs"
         case .scroll: return "Scroll page"
         case .spaces: return "Switch desktops"
+        case .brushSize: return "Brush size ([ and ])"
+        case .history: return "Page back / forward"
+        case .windows: return "Switch windows of the app"
+        case .textCursor: return "Move by word"
         }
     }
 
@@ -89,6 +97,18 @@ public enum SlideAction: String, Codable, CaseIterable, Identifiable, Sendable {
         case .tabs: return 0.12
         case .scroll: return 0.012
         case .spaces: return 0.25
+        case .brushSize: return 0.03
+        case .history: return 0.25
+        case .windows: return 0.18
+        case .textCursor: return 0.045
+        }
+    }
+
+    /// Whether a fast slide should cover more ground than a slow one.
+    public var speedsUp: Bool {
+        switch self {
+        case .volume, .brightness, .keyboardLight, .scroll, .seek, .brushSize: return true
+        default: return false
         }
     }
 }
@@ -107,6 +127,9 @@ public enum TapAction: String, Codable, CaseIterable, Identifiable, Sendable {
     case screenshot
     case lockScreen
     case sleepDisplay
+    case copy, paste, undo, spotlight
+    case newTab, closeTab, reopenTab, reload
+    case fullScreen, minimize
 
     public var id: String { rawValue }
 
@@ -124,6 +147,16 @@ public enum TapAction: String, Codable, CaseIterable, Identifiable, Sendable {
         case .screenshot: return "Screenshot of an area"
         case .lockScreen: return "Lock screen"
         case .sleepDisplay: return "Sleep display"
+        case .copy: return "Copy"
+        case .paste: return "Paste"
+        case .undo: return "Undo"
+        case .spotlight: return "Spotlight"
+        case .newTab: return "New tab"
+        case .closeTab: return "Close tab or window"
+        case .reopenTab: return "Reopen closed tab"
+        case .reload: return "Reload page"
+        case .fullScreen: return "Full screen"
+        case .minimize: return "Minimise window"
         }
     }
 }
@@ -172,11 +205,19 @@ public struct ContourSettings: Codable, Equatable, Sendable {
     public var enabled: Bool = true
     /// Accidental touch protection: tap an edge, then slide, so brushing it by chance does nothing.
     public var tapBeforeSlide: Bool = true
+    /// A quick slide moves volume, brightness and scrolling further than a slow one.
+    public var smartSpeed: Bool = true
+    /// The user's own setup, kept while a ready-made set is in use.
+    public var ownSetup: Profile?
+    /// Letters that do something when drawn on the trackpad while `drawKeys` are held.
+    public var letters: [DrawnLetter] = []
+    public var drawKeys: DrawKeys = .controlOption
 
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
         case everywhere, apps, threeFingerTap, fourFingerTap, haptics, holdPointer, edgeWidth, enabled, tapBeforeSlide
+        case smartSpeed, ownSetup, letters, drawKeys
     }
 
     /// Settings saved by an older version lack newer keys: those keep their defaults instead of failing.
@@ -192,6 +233,28 @@ public struct ContourSettings: Codable, Equatable, Sendable {
         edgeWidth = try c.decodeIfPresent(Double.self, forKey: .edgeWidth) ?? d.edgeWidth
         enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? d.enabled
         tapBeforeSlide = try c.decodeIfPresent(Bool.self, forKey: .tapBeforeSlide) ?? d.tapBeforeSlide
+        smartSpeed = try c.decodeIfPresent(Bool.self, forKey: .smartSpeed) ?? d.smartSpeed
+        ownSetup = try c.decodeIfPresent(Profile.self, forKey: .ownSetup)
+        letters = try c.decodeIfPresent([DrawnLetter].self, forKey: .letters) ?? d.letters
+        drawKeys = try c.decodeIfPresent(DrawKeys.self, forKey: .drawKeys) ?? d.drawKeys
+    }
+
+    // MARK: Ready-made sets
+
+    /// The set in use everywhere, or nil when the user arranged the edges themselves.
+    public var activeSet: EdgeSet? { EdgeSet.allCases.first { $0.profile == everywhere } }
+
+    /// Switches every edge and corner to a set. A setup the user made is kept for later.
+    public mutating func use(_ set: EdgeSet) {
+        if activeSet == nil { ownSetup = everywhere }
+        everywhere = set.profile
+    }
+
+    /// Goes back to the setup the user made before picking a set.
+    public mutating func restoreOwnSetup() {
+        guard let own = ownSetup else { return }
+        everywhere = own
+        ownSetup = nil
     }
 
     /// Resolve the action for an edge with the front app's profile on top.
@@ -226,6 +289,64 @@ public struct ContourSettings: Codable, Equatable, Sendable {
         AppProfile(bundleID: "com.figma.Desktop", name: "Figma",
                    profile: Profile(edges: [.top: .zoom, .bottom: .undoRedo])),
     ]
+}
+
+/// Edges and corners for one kind of work, set up in one click.
+public enum EdgeSet: String, CaseIterable, Identifiable, Sendable {
+    case standard, video, music, browsing, drawing
+    public var id: String { rawValue }
+
+    public var title: String {
+        switch self {
+        case .standard: return "Everyday"
+        case .video: return "Video editing"
+        case .music: return "Music"
+        case .browsing: return "Browsing"
+        case .drawing: return "Drawing"
+        }
+    }
+
+    public var symbol: String {
+        switch self {
+        case .standard: return "sun.max"
+        case .video: return "film"
+        case .music: return "music.note"
+        case .browsing: return "safari"
+        case .drawing: return "paintbrush.pointed"
+        }
+    }
+
+    public var profile: Profile {
+        switch self {
+        case .standard:
+            return .everywhereDefault
+        case .video:
+            return Profile(edges: [.bottom: .seek, .top: .undoRedo, .left: .zoom, .right: .volume],
+                           corners: [.topLeft: .undo, .topRight: .mute, .bottomLeft: .playPause, .bottomRight: .fullScreen])
+        case .music:
+            return Profile(edges: [.bottom: .trackSkip, .top: .seek, .left: .brightness, .right: .volume],
+                           corners: [.topLeft: .previousTrack, .topRight: .nextTrack, .bottomLeft: .playPause, .bottomRight: .mute])
+        case .browsing:
+            return Profile(edges: [.bottom: .history, .top: .tabs, .left: .zoom, .right: .scroll],
+                           corners: [.topLeft: .reopenTab, .topRight: .newTab, .bottomLeft: .reload, .bottomRight: .closeTab])
+        case .drawing:
+            return Profile(edges: [.bottom: .undoRedo, .top: .brightness, .left: .brushSize, .right: .zoom],
+                           corners: [.topLeft: .undo, .topRight: .fullScreen, .bottomLeft: .none, .bottomRight: .none])
+        }
+    }
+}
+
+/// Makes a quick slide cover more ground, up to `most` times, and leaves a slow one exact.
+public enum SmartSpeed {
+    public static let slow = 0.4, fast = 2.0, most = 2.5
+
+    /// `delta` is a fraction of the trackpad, covered in `seconds`.
+    public static func boost(_ delta: Double, seconds: Double) -> Double {
+        guard seconds > 0 else { return delta }
+        let speed = abs(delta) / seconds
+        let f = min(max((speed - slow) / (fast - slow), 0), 1)
+        return delta * (1 + f * (most - 1))
+    }
 }
 
 /// Turns continuous slide distance into whole steps.

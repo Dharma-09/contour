@@ -40,6 +40,7 @@ enum Input {
     // Virtual key codes (Carbon kVK_*).
     enum Key: CGKeyCode {
         case z = 6, q = 12, four = 21, equals = 24, minus = 27, tab = 48
+        case f = 3, c = 8, v = 9, w = 13, r = 15, t = 17, rightBracket = 30, leftBracket = 33, m = 46, space = 49, grave = 50
         case left = 123, right = 124, down = 125, up = 126
     }
 

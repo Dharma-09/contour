@@ -11,6 +11,7 @@ final class ActionDispatcher {
 
     private var slide: (edge: ContourCore.Edge, action: SlideAction)?
     private var accumulator = StepAccumulator()
+    private var lastMove: TimeInterval = 0
 
     func handle(_ events: [GestureEvent]) {
         guard settings.enabled else { return }
@@ -23,11 +24,17 @@ final class ActionDispatcher {
             let action = settings.slideAction(for: edge, bundleID: frontBundleID)
             slide = (edge, action)
             accumulator.reset()
+            lastMove = ProcessInfo.processInfo.systemUptime
             if action != .none && settings.holdPointer { Input.holdPointer(true) }
 
         case let .slideMoved(edge, delta):
             guard let s = slide, s.edge == edge, s.action != .none else { return }
-            let steps = accumulator.add(delta, stepSize: s.action.stepSize)
+            let now = ProcessInfo.processInfo.systemUptime
+            // Frames can arrive in a bunch; a trackpad sends one about every 8 ms.
+            let seconds = max(now - lastMove, 0.008)
+            lastMove = now
+            let moved = settings.smartSpeed && s.action.speedsUp ? SmartSpeed.boost(delta, seconds: seconds) : delta
+            let steps = accumulator.add(moved, stepSize: s.action.stepSize)
             guard steps != 0 else { return }
             perform(s.action, steps: steps)
             if settings.haptics { Input.haptic() }
@@ -58,6 +65,27 @@ final class ActionDispatcher {
         }
     }
 
+    /// Does what a drawn letter stands for.
+    func act(on drawn: DrawnLetter) {
+        guard settings.enabled else { return }
+        switch drawn.target {
+        case let .app(bundleID, _):
+            guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return }
+            NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
+        case let .shortcut(name):
+            Input.run("/usr/bin/shortcuts", ["run", name])
+        case let .website(address):
+            if let url = DrawTarget.webAddress(address) { NSWorkspace.shared.open(url) }
+        case let .action(action):
+            perform(action)
+            if action == .none { return }
+            onActivity?("\(drawn.letter): \(drawn.target.title)")
+            return
+        }
+        if settings.haptics { Input.haptic() }
+        onActivity?("\(drawn.letter): \(drawn.target.title)")
+    }
+
     private func perform(_ action: SlideAction, steps: Int) {
         let forward = steps > 0
         for _ in 0..<abs(steps) {
@@ -73,6 +101,10 @@ final class ActionDispatcher {
             case .tabs: forward ? Input.key(.tab, .maskControl) : Input.key(.tab, [.maskControl, .maskShift])
             case .scroll: Input.scroll(lines: forward ? -1 : 1)
             case .spaces: Input.key(forward ? .right : .left, .maskControl)
+            case .brushSize: Input.key(forward ? .rightBracket : .leftBracket)
+            case .history: Input.key(forward ? .rightBracket : .leftBracket, .maskCommand)
+            case .windows: Input.key(.grave, forward ? .maskCommand : [.maskCommand, .maskShift])
+            case .textCursor: Input.key(forward ? .right : .left, .maskAlternate)
             }
         }
     }
@@ -91,6 +123,16 @@ final class ActionDispatcher {
         case .screenshot: Input.key(.four, [.maskCommand, .maskShift])
         case .lockScreen: Input.key(.q, [.maskCommand, .maskControl])
         case .sleepDisplay: Input.run("/usr/bin/pmset", ["displaysleepnow"])
+        case .copy: Input.key(.c, .maskCommand)
+        case .paste: Input.key(.v, .maskCommand)
+        case .undo: Input.key(.z, .maskCommand)
+        case .spotlight: Input.key(.space, .maskCommand)
+        case .newTab: Input.key(.t, .maskCommand)
+        case .closeTab: Input.key(.w, .maskCommand)
+        case .reopenTab: Input.key(.t, [.maskCommand, .maskShift])
+        case .reload: Input.key(.r, .maskCommand)
+        case .fullScreen: Input.key(.f, [.maskCommand, .maskControl])
+        case .minimize: Input.key(.m, .maskCommand)
         }
         if settings.haptics { Input.haptic() }
     }

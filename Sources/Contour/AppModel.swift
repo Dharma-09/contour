@@ -37,6 +37,9 @@ final class AppModel: ObservableObject {
         }
         dispatcher.onActivity = { [weak self] text in self?.showActivity(text) }
         TouchEngine.shared.onEvents = { [weak self] events in self?.dispatcher.handle(events) }
+        TouchEngine.shared.onInk = { [weak self] ink in self?.follow(ink) }
+        DrawController.shared.onRead = { [weak self] letter in self?.dispatcher.act(on: letter) }
+        DrawController.shared.onTaught = { [weak self] letter, strokes in self?.learn(letter, from: strokes) }
         apply()
         startTouches()
         watchFrontApp()
@@ -73,6 +76,23 @@ final class AppModel: ObservableObject {
         dispatcher.settings = settings
         TouchEngine.shared.setEdgeWidth(settings.edgeWidth)
         TouchEngine.shared.setTapBeforeSlide(settings.tapBeforeSlide)
+        DrawController.shared.letters = settings.letters
+        TouchEngine.shared.setDrawKeys(settings.enabled && !settings.letters.isEmpty ? settings.drawKeys : nil)
+    }
+
+    // MARK: - Draw to act
+
+    private func follow(_ ink: TouchEngine.Ink) {
+        switch ink {
+        case let .drawn(strokes): DrawController.shared.update(strokes)
+        case .cancelled: DrawController.shared.cancel()
+        case let .finished(strokes): DrawController.shared.finish(strokes)
+        }
+    }
+
+    private func learn(_ letter: String, from strokes: LetterReader.Strokes) {
+        guard let i = settings.letters.firstIndex(where: { $0.letter == letter }) else { return }
+        settings.letters[i].learn(strokes)
     }
 
     func resetToDefaults() {
