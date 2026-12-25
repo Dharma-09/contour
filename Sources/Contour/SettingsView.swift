@@ -410,6 +410,7 @@ struct GeneralTab: View {
         Form {
             Section {
                 Toggle("Open at login", isOn: $model.launchAtLogin)
+                StudioNineUpdateRows()
                 Toggle("Haptic ticks while sliding", isOn: $model.settings.haptics)
                 Toggle("Keep the pointer still while sliding", isOn: $model.settings.holdPointer)
                 Toggle("Slide faster to go further", isOn: $model.settings.smartSpeed)
