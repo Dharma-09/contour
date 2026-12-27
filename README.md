@@ -25,7 +25,7 @@ Slide a finger along an edge of the MacBook trackpad to change volume, brightnes
 
 **Free to use** and open source, from [studio nine](https://getstudionine.com/?ref=contour). Native Swift and SwiftUI, under 1 MB, no Electron, no analytics.
 
-> **Like Contour? Get studio nine.** Nine more small Mac apps that each do one thing well: a home for the MacBook notch, window snapping, a quieter menu bar, screen capture and more. Free for 7 days, then US$9.99 once for all of them.
+> **Like Contour? Get studio nine.** Nine more small Mac apps that each do one thing well: a home for the MacBook notch, window snapping, a quieter menu bar, screen capture and more. Free for 7 days, then US$9.99 once for all of them until 7 January 2027 (US$19.99 after that).
 > **[getstudionine.com →](https://getstudionine.com/?ref=contour)**
 
 ## Install
