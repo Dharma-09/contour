@@ -454,6 +454,7 @@ struct GeneralTab: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Contour is free and open source, from studio nine.")
                         .foregroundStyle(.secondary)
+                    Link("How Contour works →", destination: URL(string: "https://getstudionine.com/contour")!)
                     Link("Get studio nine: more small Mac apps →", destination: URL(string: "https://getstudionine.com/?ref=contour")!)
                 }
             }
