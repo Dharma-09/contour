@@ -355,7 +355,7 @@ function drawContour(ctx, W, H, t) {
   L.endCard(ctx, W, H, t, L.span(t, 25.3, 26.0), {
     name: 'Contour',
     line: 'Your trackpad’s edges, tuned to every app.',
-    cmd: 'github.com/Dharma-09/contour',
+    cmd: 'github.com/getstudionine/contour',
     url: 'Download free on GitHub, or install with Homebrew',
     accent: BLUE,
   });

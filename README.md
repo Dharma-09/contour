@@ -3,12 +3,12 @@
 <p align="center"><b>Your trackpad's edges, tuned to the app you're in.</b></p>
 
 <p align="center">
-  <a href="https://github.com/Dharma-09/contour/releases/latest"><img src="https://img.shields.io/github/v/release/Dharma-09/contour?label=download&color=0a84ff" alt="Latest release"></a>
-  <a href="https://github.com/Dharma-09/contour/actions/workflows/build.yml"><img src="https://github.com/Dharma-09/contour/actions/workflows/build.yml/badge.svg" alt="Build"></a>
+  <a href="https://github.com/getstudionine/contour/releases/latest"><img src="https://img.shields.io/github/v/release/getstudionine/contour?label=download&color=0a84ff" alt="Latest release"></a>
+  <a href="https://github.com/getstudionine/contour/actions/workflows/build.yml"><img src="https://github.com/getstudionine/contour/actions/workflows/build.yml/badge.svg" alt="Build"></a>
   <img src="https://img.shields.io/badge/macOS-13%2B-1d1d1f" alt="macOS 13 or later">
   <img src="https://img.shields.io/badge/Apple%20silicon-M1%20or%20later-1d1d1f" alt="Apple silicon, M1 or later">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-30d158" alt="MIT licence"></a>
-  <a href="https://github.com/Dharma-09/contour/stargazers"><img src="https://img.shields.io/github/stars/Dharma-09/contour?style=flat&color=ff9f0a" alt="Stars"></a>
+  <a href="https://github.com/getstudionine/contour/stargazers"><img src="https://img.shields.io/github/stars/getstudionine/contour?style=flat&color=ff9f0a" alt="Stars"></a>
 </p>
 
 <p align="center">
@@ -16,9 +16,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Dharma-09/contour/raw/main/docs/contour-demo.mp4"><b>▶ Watch the 30-second demo</b></a>
-  · <a href="https://github.com/Dharma-09/contour/raw/main/docs/contour-ui.mp4">the real app (MP4)</a>
-  · <a href="https://github.com/Dharma-09/contour/raw/main/docs/contour-demo-vertical.mp4">vertical version</a>
+  <a href="https://github.com/getstudionine/contour/raw/main/docs/contour-demo.mp4"><b>▶ Watch the 30-second demo</b></a>
+  · <a href="https://github.com/getstudionine/contour/raw/main/docs/contour-ui.mp4">the real app (MP4)</a>
+  · <a href="https://github.com/getstudionine/contour/raw/main/docs/contour-demo-vertical.mp4">vertical version</a>
 </p>
 
 Slide a finger along an edge of the MacBook trackpad to change volume, brightness or keyboard light. Double-tap a corner to mute or play. Then give each app its own edges: scrub video along the bottom in IINA, switch tabs along the top in Safari, zoom in Preview, undo and redo by sliding in Figma.
@@ -33,11 +33,11 @@ Slide a finger along an edge of the MacBook trackpad to change volume, brightnes
 **Homebrew** (recommended):
 
 ```sh
-brew tap dharma-09/studionine https://github.com/Dharma-09/studionine
+brew tap getstudionine/studionine https://github.com/getstudionine/studionine
 brew install --cask contour
 ```
 
-**Or download** the `.dmg` from the [latest release](https://github.com/Dharma-09/contour/releases/latest), open it and drag Contour to Applications.
+**Or download** the `.dmg` from the [latest release](https://github.com/getstudionine/contour/releases/latest), open it and drag Contour to Applications.
 
 **First launch.** Contour isn't notarised by Apple yet, so macOS may block it the first time. Open it once, then go to **System Settings > Privacy & Security** and click **Open Anyway**. Or run:
 
@@ -77,7 +77,7 @@ Every edge, corner and tap can be changed. Each edge can be volume, brightness, 
 ## Build from source
 
 ```sh
-git clone https://github.com/Dharma-09/contour && cd contour
+git clone https://github.com/getstudionine/contour && cd contour
 swift test                 # gesture recogniser tests (run on macOS or Linux)
 ./scripts/build-app.sh     # builds dist/Contour.app and a .dmg
 ```
@@ -105,7 +105,7 @@ swift test                 # gesture recogniser tests (run on macOS or Linux)
   <img src="docs/contour-light.png" width="360" alt="Contour menu, light mode"> <img src="docs/contour-dark.png" width="360" alt="Contour menu, dark mode">
 </p>
 
-On macOS 26 Tahoe, Contour uses Liquid Glass; on earlier macOS it keeps the classic look. [Download the demo video](https://github.com/Dharma-09/contour/raw/main/docs/contour-ui.mp4) (MP4).
+On macOS 26 Tahoe, Contour uses Liquid Glass; on earlier macOS it keeps the classic look. [Download the demo video](https://github.com/getstudionine/contour/raw/main/docs/contour-ui.mp4) (MP4).
 
 These are recorded from the real app on a macOS 26 build machine: `Contour --showcase out.png [--dark]` saves a screenshot and `Contour --demo out.mp4` records the demo.
 
@@ -115,8 +115,8 @@ Issues and pull requests are welcome. Run `swift test` before you open one; the 
 
 ## Star history
 
-<a href="https://star-history.com/#Dharma-09/contour&Date">
-  <img src="https://api.star-history.com/svg?repos=Dharma-09/contour&type=Date" alt="Star history chart" width="600">
+<a href="https://star-history.com/#getstudionine/contour&Date">
+  <img src="https://api.star-history.com/svg?repos=getstudionine/contour&type=Date" alt="Star history chart" width="600">
 </a>
 
 If Contour is useful to you, a star helps other people find it.
